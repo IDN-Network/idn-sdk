@@ -1,0 +1,183 @@
+// Package idn is a lightweight client for the IDN private chain network,
+// a Hyperledger Besu-based blockchain exposing the Ethereum JSON-RPC API.
+//
+// It depends only on the Go standard library.
+package idn
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"math/big"
+	"net/http"
+	"sync/atomic"
+	"time"
+)
+
+// Client is a thin JSON-RPC client for an IDN (Besu) node.
+type Client struct {
+	rpcURL string
+	http   *http.Client
+	nextID int64
+}
+
+// NewClient returns a Client targeting rpcURL (e.g. "http://127.0.0.1:8545").
+func NewClient(rpcURL string) *Client {
+	return &Client{
+		rpcURL: rpcURL,
+		http:   &http.Client{Timeout: 10 * time.Second},
+	}
+}
+
+type rpcRequest struct {
+	JSONRPC string        `json:"jsonrpc"`
+	ID      int64         `json:"id"`
+	Method  string        `json:"method"`
+	Params  []interface{} `json:"params"`
+}
+
+type rpcError struct {
+	Code    int    `json:"code"`
+	Message string `json:"message"`
+}
+
+func (e *rpcError) Error() string {
+	return fmt.Sprintf("idn rpc error %d: %s", e.Code, e.Message)
+}
+
+type rpcResponse struct {
+	Result json.RawMessage `json:"result"`
+	Error  *rpcError       `json:"error"`
+}
+
+// call performs a single JSON-RPC request and unmarshals the result.
+func (c *Client) call(method string, params []interface{}, out interface{}) error {
+	if params == nil {
+		params = []interface{}{}
+	}
+	reqBody, err := json.Marshal(rpcRequest{
+		JSONRPC: "2.0",
+		ID:      atomic.AddInt64(&c.nextID, 1),
+		Method:  method,
+		Params:  params,
+	})
+	if err != nil {
+		return fmt.Errorf("encode request: %w", err)
+	}
+
+	resp, err := c.http.Post(c.rpcURL, "application/json", bytes.NewReader(reqBody))
+	if err != nil {
+		return fmt.Errorf("cannot reach IDN node at %s: %w", c.rpcURL, err)
+	}
+	defer resp.Body.Close()
+
+	var parsed rpcResponse
+	if err := json.NewDecoder(resp.Body).Decode(&parsed); err != nil {
+		return fmt.Errorf("decode response: %w", err)
+	}
+	if parsed.Error != nil {
+		return parsed.Error
+	}
+	if out != nil {
+		if err := json.Unmarshal(parsed.Result, out); err != nil {
+			return fmt.Errorf("unmarshal result: %w", err)
+		}
+	}
+	return nil
+}
+
+// hexBigInt decodes a 0x-prefixed hex quantity into a *big.Int.
+func hexBigInt(s string) (*big.Int, error) {
+	n := new(big.Int)
+	if _, ok := n.SetString(trim0x(s), 16); !ok {
+		return nil, fmt.Errorf("invalid hex quantity %q", s)
+	}
+	return n, nil
+}
+
+func trim0x(s string) string {
+	if len(s) >= 2 && s[0] == '0' && (s[1] == 'x' || s[1] == 'X') {
+		return s[2:]
+	}
+	return s
+}
+
+// ClientVersion returns the node software version (web3_clientVersion).
+func (c *Client) ClientVersion() (string, error) {
+	var out string
+	err := c.call("web3_clientVersion", nil, &out)
+	return out, err
+}
+
+// ChainID returns the EIP-155 chain id (eth_chainId).
+func (c *Client) ChainID() (*big.Int, error) {
+	var hex string
+	if err := c.call("eth_chainId", nil, &hex); err != nil {
+		return nil, err
+	}
+	return hexBigInt(hex)
+}
+
+// BlockNumber returns the latest block height (eth_blockNumber).
+func (c *Client) BlockNumber() (uint64, error) {
+	var hex string
+	if err := c.call("eth_blockNumber", nil, &hex); err != nil {
+		return 0, err
+	}
+	n, err := hexBigInt(hex)
+	if err != nil {
+		return 0, err
+	}
+	return n.Uint64(), nil
+}
+
+// GasPrice returns the current gas price in wei (eth_gasPrice).
+func (c *Client) GasPrice() (*big.Int, error) {
+	var hex string
+	if err := c.call("eth_gasPrice", nil, &hex); err != nil {
+		return nil, err
+	}
+	return hexBigInt(hex)
+}
+
+// GetBalance returns an account balance in wei (eth_getBalance).
+func (c *Client) GetBalance(address string) (*big.Int, error) {
+	var hex string
+	if err := c.call("eth_getBalance", []interface{}{address, "latest"}, &hex); err != nil {
+		return nil, err
+	}
+	return hexBigInt(hex)
+}
+
+// GetTransactionCount returns the account nonce (eth_getTransactionCount).
+func (c *Client) GetTransactionCount(address string) (uint64, error) {
+	var hex string
+	if err := c.call("eth_getTransactionCount", []interface{}{address, "latest"}, &hex); err != nil {
+		return 0, err
+	}
+	n, err := hexBigInt(hex)
+	if err != nil {
+		return 0, err
+	}
+	return n.Uint64(), nil
+}
+
+// GetBlockByNumber returns a block as a decoded JSON map (eth_getBlockByNumber).
+func (c *Client) GetBlockByNumber(tag string, fullTx bool) (map[string]interface{}, error) {
+	var out map[string]interface{}
+	err := c.call("eth_getBlockByNumber", []interface{}{tag, fullTx}, &out)
+	return out, err
+}
+
+// SendRawTransaction broadcasts a signed transaction and returns its hash.
+func (c *Client) SendRawTransaction(signedTxHex string) (string, error) {
+	var out string
+	err := c.call("eth_sendRawTransaction", []interface{}{signedTxHex}, &out)
+	return out, err
+}
+
+// WeiToEther converts a wei amount to a float number of IDN (ether).
+func WeiToEther(wei *big.Int) *big.Float {
+	f := new(big.Float).SetInt(wei)
+	return new(big.Float).Quo(f, big.NewFloat(1e18))
+}

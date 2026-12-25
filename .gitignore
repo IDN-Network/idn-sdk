@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+build/
+dist/
+
+# Go
+/go/bin/
+
+# Rust
+/rust/target/
+Cargo.lock

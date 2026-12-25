@@ -1,0 +1,72 @@
+"""Unit tests for the Python IDN SDK using a stubbed JSON-RPC transport."""
+
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
+import pytest  # noqa: E402
+
+from idn_sdk import IdnClient, IdnError, Wei  # noqa: E402
+from idn_sdk.client import WEI_PER_ETHER  # noqa: E402
+
+
+class StubClient(IdnClient):
+    """IdnClient whose transport returns canned results instead of HTTP."""
+
+    def __init__(self, responses):
+        super().__init__("http://stub")
+        self._responses = responses
+        self.calls = []
+
+    def _rpc(self, method, params=None):
+        self.calls.append((method, params or []))
+        result = self._responses[method]
+        if isinstance(result, Exception):
+            raise result
+        return result
+
+
+def test_block_number_decodes_hex():
+    client = StubClient({"eth_blockNumber": "0x10"})
+    assert client.block_number() == 16
+
+
+def test_chain_id_and_balance():
+    client = StubClient({
+        "eth_chainId": "0x539",  # 1337
+        "eth_getBalance": hex(3 * WEI_PER_ETHER),
+    })
+    assert client.chain_id() == 1337
+    bal = client.get_balance("0xabc")
+    assert isinstance(bal, Wei)
+    assert bal.to_ether() == 3.0
+
+
+def test_gas_price_is_wei():
+    client = StubClient({"eth_gasPrice": "0x3b9aca00"})  # 1 gwei
+    price = client.gas_price()
+    assert isinstance(price, Wei)
+    assert int(price) == 1_000_000_000
+
+
+def test_get_block_passes_tag_and_full_flag():
+    client = StubClient({"eth_getBlockByNumber": {"hash": "0xdeadbeef"}})
+    block = client.get_block_by_number(255, full_tx=True)
+    assert block["hash"] == "0xdeadbeef"
+    assert client.calls[-1] == ("eth_getBlockByNumber", ["0xff", True])
+
+
+def test_send_raw_transaction_returns_hash():
+    client = StubClient({"eth_sendRawTransaction": "0xhash"})
+    assert client.send_raw_transaction("0xsigned") == "0xhash"
+
+
+def test_rpc_error_propagates():
+    client = StubClient({"eth_blockNumber": IdnError("bad request", code=-32600)})
+    with pytest.raises(IdnError):
+        client.block_number()
+
+
+def test_wei_from_ether_roundtrip():
+    assert int(Wei.from_ether(1.5)) == 3 * WEI_PER_ETHER // 2
