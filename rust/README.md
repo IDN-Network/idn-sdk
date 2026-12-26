@@ -37,6 +37,7 @@ cargo test
 
 ## API
 
-`client_version`, `chain_id`, `block_number`, `gas_price`, `get_balance`,
-`get_transaction_count`, `get_block_by_number`, `send_raw_transaction`, plus
-the `parse_hex_u128` and `wei_to_ether` helpers.
+`client_version`, `chain_id`, `block_number`, `gas_price`, `net_version`,
+`syncing`, `get_logs`, `get_balance`, `get_transaction_count`,
+`get_block_by_number`, `send_raw_transaction`, plus the `parse_hex_u128`,
+`wei_to_ether` and `is_address` helpers.

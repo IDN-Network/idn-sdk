@@ -140,6 +140,28 @@ func (c *Client) GasPrice() (*big.Int, error) {
 	return hexBigInt(hex)
 }
 
+// NetVersion returns the network id as a decimal string (net_version).
+func (c *Client) NetVersion() (string, error) {
+	var out string
+	err := c.call("net_version", nil, &out)
+	return out, err
+}
+
+// Syncing returns the raw eth_syncing result. It is the boolean false when the
+// node is fully synced, otherwise a JSON object describing sync progress.
+func (c *Client) Syncing() (interface{}, error) {
+	var out interface{}
+	err := c.call("eth_syncing", nil, &out)
+	return out, err
+}
+
+// GetLogs returns logs matching the given filter object (eth_getLogs).
+func (c *Client) GetLogs(filter map[string]interface{}) ([]map[string]interface{}, error) {
+	var out []map[string]interface{}
+	err := c.call("eth_getLogs", []interface{}{filter}, &out)
+	return out, err
+}
+
 // GetBalance returns an account balance in wei (eth_getBalance).
 func (c *Client) GetBalance(address string) (*big.Int, error) {
 	var hex string
@@ -180,4 +202,19 @@ func (c *Client) SendRawTransaction(signedTxHex string) (string, error) {
 func WeiToEther(wei *big.Int) *big.Float {
 	f := new(big.Float).SetInt(wei)
 	return new(big.Float).Quo(f, big.NewFloat(1e18))
+}
+
+// IsAddress reports whether s is a 20-byte hex address, with or without a 0x prefix.
+func IsAddress(s string) bool {
+	body := trim0x(s)
+	if len(body) != 40 {
+		return false
+	}
+	for i := 0; i < len(body); i++ {
+		c := body[i]
+		if !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')) {
+			return false
+		}
+	}
+	return true
 }

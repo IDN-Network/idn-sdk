@@ -14,6 +14,17 @@ import urllib.request
 from typing import Any
 
 WEI_PER_ETHER = 10**18
+WEI_PER_GWEI = 10**9
+
+
+def is_address(value: str) -> bool:
+    """Return True if ``value`` is a 20-byte hex address, with or without 0x."""
+    if not isinstance(value, str):
+        return False
+    body = value[2:] if value[:2].lower() == "0x" else value
+    if len(body) != 40:
+        return False
+    return all(ch in "0123456789abcdefABCDEF" for ch in body)
 
 
 class IdnError(RuntimeError):
@@ -29,6 +40,9 @@ class Wei(int):
 
     def to_ether(self) -> float:
         return self / WEI_PER_ETHER
+
+    def to_gwei(self) -> float:
+        return self / WEI_PER_GWEI
 
     @classmethod
     def from_ether(cls, ether: float | int) -> "Wei":
@@ -101,6 +115,18 @@ class IdnClient:
     def peer_count(self) -> int:
         """Return the number of connected peers (``net_peerCount``)."""
         return _from_hex(self._rpc("net_peerCount"))
+
+    def net_version(self) -> str:
+        """Return the network id as a decimal string (``net_version``)."""
+        return str(self._rpc("net_version"))
+
+    def syncing(self):
+        """Return sync progress, or ``False`` when the node is fully synced."""
+        return self._rpc("eth_syncing")
+
+    def get_logs(self, log_filter: dict) -> list:
+        """Return logs matching a filter object (``eth_getLogs``)."""
+        return self._rpc("eth_getLogs", [log_filter])
 
     # -- account state -------------------------------------------------
     def get_balance(self, address: str, block: str = "latest") -> Wei:

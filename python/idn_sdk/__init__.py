@@ -10,7 +10,7 @@ Example:
     12345
 """
 
-from .client import IdnClient, IdnError, Wei
+from .client import IdnClient, IdnError, Wei, is_address
 
-__all__ = ["IdnClient", "IdnError", "Wei"]
+__all__ = ["IdnClient", "IdnError", "Wei", "is_address"]
 __version__ = "0.1.0"

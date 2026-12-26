@@ -44,6 +44,9 @@ pytest -q
 | `block_number()` | `eth_blockNumber` |
 | `gas_price()` | `eth_gasPrice` |
 | `peer_count()` | `net_peerCount` |
+| `net_version()` | `net_version` |
+| `syncing()` | `eth_syncing` |
+| `get_logs(filter)` | `eth_getLogs` |
 | `get_balance(addr)` | `eth_getBalance` |
 | `get_transaction_count(addr)` | `eth_getTransactionCount` |
 | `get_code(addr)` | `eth_getCode` |

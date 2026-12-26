@@ -130,6 +130,24 @@ impl IdnClient {
         self.call_hex_u128("eth_gasPrice", json!([]))
     }
 
+    /// `net_version`: the network id as a decimal string.
+    pub fn net_version(&self) -> Result<String, IdnError> {
+        let raw = self.call("net_version", json!([]))?;
+        raw.as_str()
+            .map(str::to_string)
+            .ok_or_else(|| IdnError::Decode("expected string".into()))
+    }
+
+    /// `eth_syncing`: `false` when synced, otherwise a progress object.
+    pub fn syncing(&self) -> Result<Value, IdnError> {
+        self.call("eth_syncing", json!([]))
+    }
+
+    /// `eth_getLogs`: logs matching the supplied filter object.
+    pub fn get_logs(&self, filter: Value) -> Result<Value, IdnError> {
+        self.call("eth_getLogs", json!([filter]))
+    }
+
     /// `eth_getBalance`: an account balance in wei at the latest block.
     pub fn get_balance(&self, address: &str) -> Result<u128, IdnError> {
         self.call_hex_u128("eth_getBalance", json!([address, "latest"]))
@@ -163,6 +181,15 @@ pub fn parse_hex_u128(s: &str) -> Result<u128, IdnError> {
 /// Convert a wei amount into a float number of IDN (ether).
 pub fn wei_to_ether(wei: u128) -> f64 {
     wei as f64 / WEI_PER_ETHER
+}
+
+/// Return true if `value` is a 20-byte hex address, with or without a `0x` prefix.
+pub fn is_address(value: &str) -> bool {
+    let body = value
+        .strip_prefix("0x")
+        .or_else(|| value.strip_prefix("0X"))
+        .unwrap_or(value);
+    body.len() == 40 && body.bytes().all(|b| b.is_ascii_hexdigit())
 }
 
 #[cfg(test)]
