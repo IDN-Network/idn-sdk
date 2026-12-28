@@ -112,6 +112,23 @@ class IdnClient:
         """Return the current gas price in wei (``eth_gasPrice``)."""
         return Wei(_from_hex(self._rpc("eth_gasPrice")))
 
+    def max_priority_fee_per_gas(self) -> Wei:
+        """Return the suggested EIP-1559 tip in wei (``eth_maxPriorityFeePerGas``)."""
+        return Wei(_from_hex(self._rpc("eth_maxPriorityFeePerGas")))
+
+    def fee_history(
+        self,
+        block_count: int,
+        newest_block: int | str = "latest",
+        reward_percentiles: list[float] | None = None,
+    ) -> dict:
+        """Return historical fee data (``eth_feeHistory``)."""
+        if block_count <= 0:
+            raise ValueError("block_count must be positive")
+        tag = newest_block if isinstance(newest_block, str) else _to_hex(newest_block)
+        percentiles = list(reward_percentiles or [])
+        return self._rpc("eth_feeHistory", [_to_hex(block_count), tag, percentiles])
+
     def peer_count(self) -> int:
         """Return the number of connected peers (``net_peerCount``)."""
         return _from_hex(self._rpc("net_peerCount"))

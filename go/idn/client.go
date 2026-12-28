@@ -140,6 +140,45 @@ func (c *Client) GasPrice() (*big.Int, error) {
 	return hexBigInt(hex)
 }
 
+// MaxPriorityFeePerGas returns the suggested EIP-1559 tip in wei
+// (eth_maxPriorityFeePerGas).
+func (c *Client) MaxPriorityFeePerGas() (*big.Int, error) {
+	var hex string
+	if err := c.call("eth_maxPriorityFeePerGas", nil, &hex); err != nil {
+		return nil, err
+	}
+	return hexBigInt(hex)
+}
+
+// FeeHistory is the result of eth_feeHistory. Quantities are kept as the
+// 0x-prefixed hex strings returned by the node.
+type FeeHistory struct {
+	OldestBlock   string     `json:"oldestBlock"`
+	BaseFeePerGas []string   `json:"baseFeePerGas"`
+	GasUsedRatio  []float64  `json:"gasUsedRatio"`
+	Reward        [][]string `json:"reward,omitempty"`
+}
+
+// FeeHistory returns historical fee data for blockCount blocks ending at
+// newestBlock (eth_feeHistory). An empty newestBlock defaults to "latest".
+func (c *Client) FeeHistory(blockCount uint64, newestBlock string, rewardPercentiles []float64) (*FeeHistory, error) {
+	if blockCount == 0 {
+		return nil, fmt.Errorf("blockCount must be positive")
+	}
+	if newestBlock == "" {
+		newestBlock = "latest"
+	}
+	if rewardPercentiles == nil {
+		rewardPercentiles = []float64{}
+	}
+	params := []interface{}{fmt.Sprintf("0x%x", blockCount), newestBlock, rewardPercentiles}
+	var out FeeHistory
+	if err := c.call("eth_feeHistory", params, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // NetVersion returns the network id as a decimal string (net_version).
 func (c *Client) NetVersion() (string, error) {
 	var out string

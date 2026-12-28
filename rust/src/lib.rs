@@ -130,6 +130,24 @@ impl IdnClient {
         self.call_hex_u128("eth_gasPrice", json!([]))
     }
 
+    /// `eth_maxPriorityFeePerGas`: the suggested EIP-1559 tip in wei.
+    pub fn max_priority_fee_per_gas(&self) -> Result<u128, IdnError> {
+        self.call_hex_u128("eth_maxPriorityFeePerGas", json!([]))
+    }
+
+    /// `eth_feeHistory`: historical fee data for `block_count` blocks ending
+    /// at `newest_block` (a block tag such as `"latest"` or a hex quantity).
+    pub fn fee_history(
+        &self,
+        block_count: u64,
+        newest_block: &str,
+        reward_percentiles: &[f64],
+    ) -> Result<Value, IdnError> {
+        let count = format!("0x{block_count:x}");
+        let params = json!([count, newest_block, reward_percentiles]);
+        self.call("eth_feeHistory", params)
+    }
+
     /// `net_version`: the network id as a decimal string.
     pub fn net_version(&self) -> Result<String, IdnError> {
         let raw = self.call("net_version", json!([]))?;
