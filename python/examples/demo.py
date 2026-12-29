@@ -39,6 +39,9 @@ def main() -> int:
         print(f"  nonce          : {nonce}")
         block = client.get_block_by_number(height)
         print(f"  latest block   : {block.get('hash')}")
+        print(f"  listening      : {client.net_listening()}")
+        print(f"  syncing        : {client.syncing()}")
+        print(f"  tx count       : {client.get_block_transaction_count(height)}")
     except IdnError as exc:
         print(f"[!] Could not query the node: {exc}")
         print("    Start a local IDN/Besu node, or pass a reachable RPC URL.")

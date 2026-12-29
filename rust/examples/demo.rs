@@ -40,4 +40,10 @@ fn main() {
     if let Ok(nonce) = client.get_transaction_count(address) {
         println!("  nonce          : {nonce}");
     }
+    if let Ok(listening) = client.net_listening() {
+        println!("  listening      : {listening}");
+    }
+    if let Ok(count) = client.get_block_transaction_count("latest") {
+        println!("  tx count       : {count}");
+    }
 }

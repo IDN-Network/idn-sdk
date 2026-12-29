@@ -53,4 +53,10 @@ func main() {
 	if nonce, err := client.GetTransactionCount(address); err == nil {
 		fmt.Printf("  nonce          : %d\n", nonce)
 	}
+	if listening, err := client.NetListening(); err == nil {
+		fmt.Printf("  listening      : %v\n", listening)
+	}
+	if count, err := client.GetBlockTransactionCount("latest"); err == nil {
+		fmt.Printf("  tx count       : %d\n", count)
+	}
 }

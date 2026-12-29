@@ -265,6 +265,19 @@ pub fn wei_to_ether(wei: u128) -> f64 {
     wei as f64 / WEI_PER_ETHER
 }
 
+/// Return true if `value` starts with `0x` or `0X`.
+pub fn has_hex_prefix(value: &str) -> bool {
+    value.len() >= 2 && value.as_bytes()[0] == b'0' && matches!(value.as_bytes()[1], b'x' | b'X')
+}
+
+/// Return `value` without a leading `0x` prefix.
+pub fn strip_hex_prefix(value: &str) -> &str {
+    value
+        .strip_prefix("0x")
+        .or_else(|| value.strip_prefix("0X"))
+        .unwrap_or(value)
+}
+
 /// Return true if `value` is a 20-byte hex address, with or without a `0x` prefix.
 pub fn is_address(value: &str) -> bool {
     let body = value
@@ -293,5 +306,12 @@ mod tests {
     #[test]
     fn wei_conversion() {
         assert_eq!(wei_to_ether(3_000_000_000_000_000_000u128), 3.0);
+    }
+
+    #[test]
+    fn hex_prefix_helpers() {
+        assert!(has_hex_prefix("0xab"));
+        assert!(!has_hex_prefix("ab"));
+        assert_eq!(strip_hex_prefix("0Xab"), "ab");
     }
 }

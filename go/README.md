@@ -46,4 +46,5 @@ go test ./...
 `GetTransactionCount`, `GetCode`, `GetStorageAt`, `GetBlockByNumber`,
 `GetBlockByHash`, `GetBlockTransactionCount`, `GetTransactionByHash`,
 `GetTransactionReceipt`, `EstimateGas`, `Call`, `SendRawTransaction`,
-`NetListening`, `TxPoolStatus`, plus the `WeiToEther` and `IsAddress` helpers.
+`NetListening`, `TxPoolStatus`, plus the `WeiToEther`, `IsAddress`,
+`HasHexPrefix`, `StripHexPrefix` and `EnsureHexPrefix` helpers.

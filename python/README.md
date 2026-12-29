@@ -63,3 +63,5 @@ pytest -q
 | `send_raw_transaction(hex)` | `eth_sendRawTransaction` |
 | `net_listening()` | `net_listening` |
 | `txpool_status()` | `txpool_status` |
+
+Helpers: `is_address`, `has_hex_prefix`, `strip_hex_prefix`, `ensure_hex_prefix`, `is_hex`.

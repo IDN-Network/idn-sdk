@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import pytest  # noqa: E402
 
-from idn_sdk import IdnClient, IdnError, Wei  # noqa: E402
+from idn_sdk import IdnClient, IdnError, Wei, is_hex, strip_hex_prefix  # noqa: E402
 from idn_sdk.client import WEI_PER_ETHER  # noqa: E402
 
 
@@ -90,3 +90,10 @@ def test_block_and_transaction_lookups():
     assert client.calls[-1] == ("eth_getStorageAt", ["0xabc", "0x1", "latest"])
     assert client.net_listening() is True
     assert client.txpool_status()["pending"] == "0x1"
+
+
+def test_hex_helpers():
+    assert strip_hex_prefix("0xabcd") == "abcd"
+    assert is_hex("0xabcd")
+    assert not is_hex("0xabc")
+    assert not is_hex("0xzz")

@@ -11,6 +11,16 @@ Example:
 """
 
 from .client import IdnClient, IdnError, Wei, is_address
+from .hexutil import ensure_hex_prefix, has_hex_prefix, is_hex, strip_hex_prefix
 
-__all__ = ["IdnClient", "IdnError", "Wei", "is_address"]
+__all__ = [
+    "IdnClient",
+    "IdnError",
+    "Wei",
+    "is_address",
+    "has_hex_prefix",
+    "strip_hex_prefix",
+    "ensure_hex_prefix",
+    "is_hex",
+]
 __version__ = "0.1.0"

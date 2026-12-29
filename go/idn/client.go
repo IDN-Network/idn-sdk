@@ -351,6 +351,24 @@ func WeiToEther(wei *big.Int) *big.Float {
 	return new(big.Float).Quo(f, big.NewFloat(1e18))
 }
 
+// HasHexPrefix reports whether s begins with "0x" or "0X".
+func HasHexPrefix(s string) bool {
+	return len(s) >= 2 && s[0] == '0' && (s[1] == 'x' || s[1] == 'X')
+}
+
+// StripHexPrefix returns s without a leading "0x" or "0X" prefix.
+func StripHexPrefix(s string) string {
+	return trim0x(s)
+}
+
+// EnsureHexPrefix returns s with a leading "0x" prefix.
+func EnsureHexPrefix(s string) string {
+	if HasHexPrefix(s) {
+		return s
+	}
+	return "0x" + s
+}
+
 // IsAddress reports whether s is a 20-byte hex address, with or without a 0x prefix.
 func IsAddress(s string) bool {
 	body := trim0x(s)

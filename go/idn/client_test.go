@@ -80,3 +80,15 @@ func TestBlockTransactionCountAndListening(t *testing.T) {
 		t.Fatal("want listening")
 	}
 }
+
+func TestHexPrefixHelpers(t *testing.T) {
+	if !HasHexPrefix("0xab") || HasHexPrefix("ab") {
+		t.Fatal("HasHexPrefix")
+	}
+	if StripHexPrefix("0Xab") != "ab" {
+		t.Fatal("StripHexPrefix")
+	}
+	if EnsureHexPrefix("ab") != "0xab" || EnsureHexPrefix("0xab") != "0xab" {
+		t.Fatal("EnsureHexPrefix")
+	}
+}
