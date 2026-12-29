@@ -58,3 +58,25 @@ func TestRPCError(t *testing.T) {
 		t.Fatalf("expected rpc error, got %v", err)
 	}
 }
+
+func TestBlockTransactionCountAndListening(t *testing.T) {
+	countSrv := newStubServer(t, `"0x3"`)
+	defer countSrv.Close()
+	got, err := NewClient(countSrv.URL).GetBlockTransactionCount("latest")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got != 3 {
+		t.Fatalf("want 3, got %d", got)
+	}
+
+	listenSrv := newStubServer(t, `true`)
+	defer listenSrv.Close()
+	listening, err := NewClient(listenSrv.URL).NetListening()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !listening {
+		t.Fatal("want listening")
+	}
+}

@@ -41,6 +41,9 @@ go test ./...
 
 ## API
 
-`ClientVersion`, `ChainID`, `BlockNumber`, `GasPrice`, `NetVersion`, `Syncing`,
-`GetLogs`, `GetBalance`, `GetTransactionCount`, `GetBlockByNumber`,
-`SendRawTransaction`, plus the `WeiToEther` and `IsAddress` helpers.
+`ClientVersion`, `ChainID`, `BlockNumber`, `GasPrice`, `MaxPriorityFeePerGas`,
+`FeeHistory`, `NetVersion`, `Syncing`, `GetLogs`, `GetBalance`,
+`GetTransactionCount`, `GetCode`, `GetStorageAt`, `GetBlockByNumber`,
+`GetBlockByHash`, `GetBlockTransactionCount`, `GetTransactionByHash`,
+`GetTransactionReceipt`, `EstimateGas`, `Call`, `SendRawTransaction`,
+`NetListening`, `TxPoolStatus`, plus the `WeiToEther` and `IsAddress` helpers.

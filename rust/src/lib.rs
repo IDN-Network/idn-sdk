@@ -176,9 +176,58 @@ impl IdnClient {
         self.call_hex_u128("eth_getTransactionCount", json!([address, "latest"]))
     }
 
+    /// `eth_getCode`: the contract bytecode at `address` in the latest block.
+    pub fn get_code(&self, address: &str) -> Result<String, IdnError> {
+        let raw = self.call("eth_getCode", json!([address, "latest"]))?;
+        raw.as_str()
+            .map(str::to_string)
+            .ok_or_else(|| IdnError::Decode("expected hex string".into()))
+    }
+
     /// `eth_getBlockByNumber`: a block as a raw JSON value.
     pub fn get_block_by_number(&self, tag: &str, full_tx: bool) -> Result<Value, IdnError> {
         self.call("eth_getBlockByNumber", json!([tag, full_tx]))
+    }
+
+    /// `eth_getBlockByHash`: a block as a raw JSON value.
+    pub fn get_block_by_hash(&self, block_hash: &str, full_tx: bool) -> Result<Value, IdnError> {
+        self.call("eth_getBlockByHash", json!([block_hash, full_tx]))
+    }
+
+    /// `eth_getBlockTransactionCountByNumber`: the transaction count of a block.
+    pub fn get_block_transaction_count(&self, tag: &str) -> Result<u128, IdnError> {
+        self.call_hex_u128("eth_getBlockTransactionCountByNumber", json!([tag]))
+    }
+
+    /// `eth_getTransactionByHash`: a transaction as a raw JSON value, or `null`.
+    pub fn get_transaction_by_hash(&self, tx_hash: &str) -> Result<Value, IdnError> {
+        self.call("eth_getTransactionByHash", json!([tx_hash]))
+    }
+
+    /// `eth_getTransactionReceipt`: a receipt as a raw JSON value, or `null`.
+    pub fn get_transaction_receipt(&self, tx_hash: &str) -> Result<Value, IdnError> {
+        self.call("eth_getTransactionReceipt", json!([tx_hash]))
+    }
+
+    /// `eth_getStorageAt`: the 32-byte storage word at `slot` in the latest block.
+    pub fn get_storage_at(&self, address: &str, slot: &str) -> Result<String, IdnError> {
+        let raw = self.call("eth_getStorageAt", json!([address, slot, "latest"]))?;
+        raw.as_str()
+            .map(str::to_string)
+            .ok_or_else(|| IdnError::Decode("expected hex string".into()))
+    }
+
+    /// `eth_estimateGas`: estimated gas for a call object.
+    pub fn estimate_gas(&self, tx: Value) -> Result<u128, IdnError> {
+        self.call_hex_u128("eth_estimateGas", json!([tx]))
+    }
+
+    /// `eth_call`: execute a read-only message call at the latest block.
+    pub fn call_contract(&self, tx: Value) -> Result<String, IdnError> {
+        let raw = self.call("eth_call", json!([tx, "latest"]))?;
+        raw.as_str()
+            .map(str::to_string)
+            .ok_or_else(|| IdnError::Decode("expected hex string".into()))
     }
 
     /// `eth_sendRawTransaction`: broadcast a signed transaction, returning its hash.
@@ -188,11 +237,26 @@ impl IdnClient {
             .map(str::to_string)
             .ok_or_else(|| IdnError::Decode("expected hash string".into()))
     }
+
+    /// `net_listening`: whether the node is listening for peers.
+    pub fn net_listening(&self) -> Result<bool, IdnError> {
+        let raw = self.call("net_listening", json!([]))?;
+        raw.as_bool()
+            .ok_or_else(|| IdnError::Decode("expected boolean".into()))
+    }
+
+    /// `txpool_status`: pending and queued transaction counts.
+    pub fn txpool_status(&self) -> Result<Value, IdnError> {
+        self.call("txpool_status", json!([]))
+    }
 }
 
 /// Parse a `0x`-prefixed hex quantity into a `u128`.
 pub fn parse_hex_u128(s: &str) -> Result<u128, IdnError> {
-    let trimmed = s.strip_prefix("0x").or_else(|| s.strip_prefix("0X")).unwrap_or(s);
+    let trimmed = s
+        .strip_prefix("0x")
+        .or_else(|| s.strip_prefix("0X"))
+        .unwrap_or(s);
     u128::from_str_radix(trimmed, 16).map_err(|e| IdnError::Decode(e.to_string()))
 }
 

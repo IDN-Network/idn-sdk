@@ -70,3 +70,23 @@ def test_rpc_error_propagates():
 
 def test_wei_from_ether_roundtrip():
     assert int(Wei.from_ether(1.5)) == 3 * WEI_PER_ETHER // 2
+
+
+def test_block_and_transaction_lookups():
+    client = StubClient({
+        "eth_getBlockByHash": {"hash": "0xabc"},
+        "eth_getBlockTransactionCountByNumber": "0x3",
+        "eth_getTransactionByHash": {"hash": "0xdef"},
+        "eth_getStorageAt": "0x" + "00" * 31 + "2a",
+        "net_listening": True,
+        "txpool_status": {"pending": "0x1", "queued": "0x0"},
+    })
+    assert client.get_block_by_hash("0xabc", full_tx=True)["hash"] == "0xabc"
+    assert client.calls[-1] == ("eth_getBlockByHash", ["0xabc", True])
+    assert client.get_block_transaction_count(16) == 3
+    assert client.calls[-1] == ("eth_getBlockTransactionCountByNumber", ["0x10"])
+    assert client.get_transaction_by_hash("0xdef")["hash"] == "0xdef"
+    assert client.get_storage_at("0xabc", 1).endswith("2a")
+    assert client.calls[-1] == ("eth_getStorageAt", ["0xabc", "0x1", "latest"])
+    assert client.net_listening() is True
+    assert client.txpool_status()["pending"] == "0x1"

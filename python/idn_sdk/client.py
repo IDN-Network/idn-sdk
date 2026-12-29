@@ -164,9 +164,27 @@ class IdnClient:
         tag = number if isinstance(number, str) else _to_hex(number)
         return self._rpc("eth_getBlockByNumber", [tag, full_tx])
 
+    def get_block_by_hash(self, block_hash: str, full_tx: bool = False) -> dict:
+        """Return a block by hash (``eth_getBlockByHash``)."""
+        return self._rpc("eth_getBlockByHash", [block_hash, full_tx])
+
+    def get_block_transaction_count(self, number: int | str = "latest") -> int:
+        """Return the number of transactions in a block (``eth_getBlockTransactionCountByNumber``)."""
+        tag = number if isinstance(number, str) else _to_hex(number)
+        return _from_hex(self._rpc("eth_getBlockTransactionCountByNumber", [tag]))
+
+    def get_transaction_by_hash(self, tx_hash: str) -> dict | None:
+        """Return a transaction by hash, or ``None`` if unknown (``eth_getTransactionByHash``)."""
+        return self._rpc("eth_getTransactionByHash", [tx_hash])
+
     def get_transaction_receipt(self, tx_hash: str) -> dict | None:
         """Return a transaction receipt, or ``None`` if not yet mined."""
         return self._rpc("eth_getTransactionReceipt", [tx_hash])
+
+    def get_storage_at(self, address: str, slot: int | str, block: str = "latest") -> str:
+        """Return the 32-byte storage word at ``slot`` (``eth_getStorageAt``)."""
+        slot_hex = slot if isinstance(slot, str) else _to_hex(slot)
+        return self._rpc("eth_getStorageAt", [address, slot_hex, block])
 
     def estimate_gas(self, tx: dict) -> int:
         """Estimate gas for a call object (``eth_estimateGas``)."""
@@ -179,3 +197,11 @@ class IdnClient:
     def send_raw_transaction(self, signed_tx_hex: str) -> str:
         """Broadcast a signed transaction, returning its hash."""
         return self._rpc("eth_sendRawTransaction", [signed_tx_hex])
+
+    def net_listening(self) -> bool:
+        """Return whether the node is listening for peers (``net_listening``)."""
+        return bool(self._rpc("net_listening"))
+
+    def txpool_status(self) -> dict:
+        """Return pending/queued pool counts as hex quantities (``txpool_status``)."""
+        return self._rpc("txpool_status")

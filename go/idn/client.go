@@ -223,10 +223,95 @@ func (c *Client) GetTransactionCount(address string) (uint64, error) {
 	return n.Uint64(), nil
 }
 
+// GetCode returns the contract bytecode at address (eth_getCode).
+func (c *Client) GetCode(address string) (string, error) {
+	var out string
+	err := c.call("eth_getCode", []interface{}{address, "latest"}, &out)
+	return out, err
+}
+
 // GetBlockByNumber returns a block as a decoded JSON map (eth_getBlockByNumber).
 func (c *Client) GetBlockByNumber(tag string, fullTx bool) (map[string]interface{}, error) {
 	var out map[string]interface{}
 	err := c.call("eth_getBlockByNumber", []interface{}{tag, fullTx}, &out)
+	return out, err
+}
+
+// GetBlockByHash returns a block as a decoded JSON map (eth_getBlockByHash).
+func (c *Client) GetBlockByHash(blockHash string, fullTx bool) (map[string]interface{}, error) {
+	var out map[string]interface{}
+	err := c.call("eth_getBlockByHash", []interface{}{blockHash, fullTx}, &out)
+	return out, err
+}
+
+// GetBlockTransactionCount returns the number of transactions in a block
+// (eth_getBlockTransactionCountByNumber). An empty tag defaults to "latest".
+func (c *Client) GetBlockTransactionCount(tag string) (uint64, error) {
+	if tag == "" {
+		tag = "latest"
+	}
+	var hex string
+	if err := c.call("eth_getBlockTransactionCountByNumber", []interface{}{tag}, &hex); err != nil {
+		return 0, err
+	}
+	n, err := hexBigInt(hex)
+	if err != nil {
+		return 0, err
+	}
+	return n.Uint64(), nil
+}
+
+// GetTransactionByHash returns a transaction as a decoded JSON map, or nil if
+// the hash is unknown (eth_getTransactionByHash).
+func (c *Client) GetTransactionByHash(txHash string) (map[string]interface{}, error) {
+	var out map[string]interface{}
+	err := c.call("eth_getTransactionByHash", []interface{}{txHash}, &out)
+	return out, err
+}
+
+// GetTransactionReceipt returns a receipt as a decoded JSON map, or nil if the
+// transaction is not yet mined (eth_getTransactionReceipt).
+func (c *Client) GetTransactionReceipt(txHash string) (map[string]interface{}, error) {
+	var out map[string]interface{}
+	err := c.call("eth_getTransactionReceipt", []interface{}{txHash}, &out)
+	return out, err
+}
+
+// GetStorageAt returns the 32-byte storage word at slot (eth_getStorageAt).
+// An empty slot defaults to "0x0" and an empty block defaults to "latest".
+func (c *Client) GetStorageAt(address, slot, block string) (string, error) {
+	if slot == "" {
+		slot = "0x0"
+	}
+	if block == "" {
+		block = "latest"
+	}
+	var out string
+	err := c.call("eth_getStorageAt", []interface{}{address, slot, block}, &out)
+	return out, err
+}
+
+// EstimateGas estimates gas for a call object (eth_estimateGas).
+func (c *Client) EstimateGas(tx map[string]interface{}) (uint64, error) {
+	var hex string
+	if err := c.call("eth_estimateGas", []interface{}{tx}, &hex); err != nil {
+		return 0, err
+	}
+	n, err := hexBigInt(hex)
+	if err != nil {
+		return 0, err
+	}
+	return n.Uint64(), nil
+}
+
+// Call executes a read-only message call at the given block tag (eth_call).
+// An empty block defaults to "latest".
+func (c *Client) Call(tx map[string]interface{}, block string) (string, error) {
+	if block == "" {
+		block = "latest"
+	}
+	var out string
+	err := c.call("eth_call", []interface{}{tx, block}, &out)
 	return out, err
 }
 
@@ -235,6 +320,29 @@ func (c *Client) SendRawTransaction(signedTxHex string) (string, error) {
 	var out string
 	err := c.call("eth_sendRawTransaction", []interface{}{signedTxHex}, &out)
 	return out, err
+}
+
+// NetListening reports whether the node is listening for peers (net_listening).
+func (c *Client) NetListening() (bool, error) {
+	var out bool
+	err := c.call("net_listening", nil, &out)
+	return out, err
+}
+
+// TxPoolStatus is the result of txpool_status. Counts are kept as the
+// 0x-prefixed hex strings returned by the node.
+type TxPoolStatus struct {
+	Pending string `json:"pending"`
+	Queued  string `json:"queued"`
+}
+
+// TxPoolStatus returns pending and queued transaction counts (txpool_status).
+func (c *Client) TxPoolStatus() (*TxPoolStatus, error) {
+	var out TxPoolStatus
+	if err := c.call("txpool_status", nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 // WeiToEther converts a wei amount to a float number of IDN (ether).

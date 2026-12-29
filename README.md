@@ -19,11 +19,11 @@ Each SDK ships a matching `examples/` demo and a README with install and usage.
 
 A common core of read and broadcast JSON-RPC methods:
 
-- Node / chain metadata: `web3_clientVersion`, `eth_chainId`, `eth_blockNumber`, `eth_gasPrice`, `net_version`, `eth_syncing`
+- Node / chain metadata: `web3_clientVersion`, `eth_chainId`, `eth_blockNumber`, `eth_gasPrice`, `net_version`, `eth_syncing`, `net_listening`, `txpool_status`
 - Fees: `eth_maxPriorityFeePerGas`, `eth_feeHistory`
 - Logs: `eth_getLogs`
-- Account state: `eth_getBalance`, `eth_getTransactionCount`, `eth_getCode`
-- Blocks & transactions: `eth_getBlockByNumber`, `eth_getTransactionReceipt`, `eth_estimateGas`, `eth_call`
+- Account state: `eth_getBalance`, `eth_getTransactionCount`, `eth_getCode`, `eth_getStorageAt`
+- Blocks & transactions: `eth_getBlockByNumber`, `eth_getBlockByHash`, `eth_getBlockTransactionCountByNumber`, `eth_getTransactionByHash`, `eth_getTransactionReceipt`, `eth_estimateGas`, `eth_call`
 - Broadcast: `eth_sendRawTransaction`
 
 All three expose the same conceptual surface, so switching languages is

@@ -43,6 +43,8 @@ pytest -q
 | `chain_id()` | `eth_chainId` |
 | `block_number()` | `eth_blockNumber` |
 | `gas_price()` | `eth_gasPrice` |
+| `max_priority_fee_per_gas()` | `eth_maxPriorityFeePerGas` |
+| `fee_history(...)` | `eth_feeHistory` |
 | `peer_count()` | `net_peerCount` |
 | `net_version()` | `net_version` |
 | `syncing()` | `eth_syncing` |
@@ -50,8 +52,14 @@ pytest -q
 | `get_balance(addr)` | `eth_getBalance` |
 | `get_transaction_count(addr)` | `eth_getTransactionCount` |
 | `get_code(addr)` | `eth_getCode` |
+| `get_storage_at(addr, slot)` | `eth_getStorageAt` |
 | `get_block_by_number(n)` | `eth_getBlockByNumber` |
+| `get_block_by_hash(hash)` | `eth_getBlockByHash` |
+| `get_block_transaction_count(n)` | `eth_getBlockTransactionCountByNumber` |
+| `get_transaction_by_hash(hash)` | `eth_getTransactionByHash` |
 | `get_transaction_receipt(hash)` | `eth_getTransactionReceipt` |
 | `estimate_gas(tx)` | `eth_estimateGas` |
 | `call(tx)` | `eth_call` |
 | `send_raw_transaction(hex)` | `eth_sendRawTransaction` |
+| `net_listening()` | `net_listening` |
+| `txpool_status()` | `txpool_status` |
