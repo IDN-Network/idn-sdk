@@ -41,8 +41,9 @@ cargo test
 `max_priority_fee_per_gas`, `fee_history`, `net_version`, `syncing`,
 `get_logs`, `get_balance`, `get_transaction_count`, `get_code`,
 `get_storage_at`, `get_block_by_number`, `get_block_by_hash`,
-`get_block_transaction_count`, `get_transaction_by_hash`,
-`get_transaction_receipt`, `estimate_gas`, `call_contract`,
-`send_raw_transaction`, `net_listening`, `txpool_status`, plus the
-`parse_hex_u128`, `wei_to_ether`, `is_address`, `has_hex_prefix` and
-`strip_hex_prefix` helpers.
+`get_block_transaction_count`, `get_transaction_by_block_and_index`,
+`get_transaction_by_hash`, `get_transaction_receipt`, `estimate_gas`,
+`call_contract`, `send_raw_transaction`, `net_listening`, `txpool_status`,
+`protocol_version`, `accounts`, plus the `parse_hex_u128`, `wei_to_ether`,
+`is_address`, `has_hex_prefix`, `strip_hex_prefix` and `hex_byte_length`
+helpers.

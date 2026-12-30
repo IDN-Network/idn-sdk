@@ -46,4 +46,10 @@ fn main() {
     if let Ok(count) = client.get_block_transaction_count("latest") {
         println!("  tx count       : {count}");
     }
+    if let Ok(version) = client.protocol_version() {
+        println!("  protocol       : {version}");
+    }
+    if let Ok(accounts) = client.accounts() {
+        println!("  accounts       : {accounts:?}");
+    }
 }

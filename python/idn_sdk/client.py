@@ -137,6 +137,15 @@ class IdnClient:
         """Return the network id as a decimal string (``net_version``)."""
         return str(self._rpc("net_version"))
 
+    def protocol_version(self) -> str:
+        """Return the Ethereum protocol version (``eth_protocolVersion``)."""
+        return str(self._rpc("eth_protocolVersion"))
+
+    def accounts(self) -> list:
+        """Return unlocked accounts advertised by the node (``eth_accounts``)."""
+        result = self._rpc("eth_accounts")
+        return list(result or [])
+
     def syncing(self):
         """Return sync progress, or ``False`` when the node is fully synced."""
         return self._rpc("eth_syncing")
@@ -172,6 +181,14 @@ class IdnClient:
         """Return the number of transactions in a block (``eth_getBlockTransactionCountByNumber``)."""
         tag = number if isinstance(number, str) else _to_hex(number)
         return _from_hex(self._rpc("eth_getBlockTransactionCountByNumber", [tag]))
+
+    def get_transaction_by_block_and_index(
+        self, number: int | str, index: int | str
+    ) -> dict | None:
+        """Return a transaction by block number and index, or ``None`` if missing."""
+        tag = number if isinstance(number, str) else _to_hex(number)
+        idx = index if isinstance(index, str) else _to_hex(index)
+        return self._rpc("eth_getTransactionByBlockNumberAndIndex", [tag, idx])
 
     def get_transaction_by_hash(self, tx_hash: str) -> dict | None:
         """Return a transaction by hash, or ``None`` if unknown (``eth_getTransactionByHash``)."""

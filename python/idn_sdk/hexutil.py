@@ -26,3 +26,11 @@ def is_hex(value: str, *, even: bool = True) -> bool:
     if not body or (even and len(body) % 2 != 0):
         return False
     return all(ch in "0123456789abcdefABCDEF" for ch in body)
+
+
+def hex_byte_length(value: str) -> int:
+    """Return the decoded byte length of an even-length hex string."""
+    body = strip_hex_prefix(value)
+    if len(body) % 2 != 0 or not is_hex(value):
+        raise ValueError("hex value must have even length")
+    return len(body) // 2

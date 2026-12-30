@@ -47,6 +47,8 @@ pytest -q
 | `fee_history(...)` | `eth_feeHistory` |
 | `peer_count()` | `net_peerCount` |
 | `net_version()` | `net_version` |
+| `protocol_version()` | `eth_protocolVersion` |
+| `accounts()` | `eth_accounts` |
 | `syncing()` | `eth_syncing` |
 | `get_logs(filter)` | `eth_getLogs` |
 | `get_balance(addr)` | `eth_getBalance` |
@@ -56,6 +58,7 @@ pytest -q
 | `get_block_by_number(n)` | `eth_getBlockByNumber` |
 | `get_block_by_hash(hash)` | `eth_getBlockByHash` |
 | `get_block_transaction_count(n)` | `eth_getBlockTransactionCountByNumber` |
+| `get_transaction_by_block_and_index(n, i)` | `eth_getTransactionByBlockNumberAndIndex` |
 | `get_transaction_by_hash(hash)` | `eth_getTransactionByHash` |
 | `get_transaction_receipt(hash)` | `eth_getTransactionReceipt` |
 | `estimate_gas(tx)` | `eth_estimateGas` |
@@ -64,4 +67,4 @@ pytest -q
 | `net_listening()` | `net_listening` |
 | `txpool_status()` | `txpool_status` |
 
-Helpers: `is_address`, `has_hex_prefix`, `strip_hex_prefix`, `ensure_hex_prefix`, `is_hex`.
+Helpers: `is_address`, `has_hex_prefix`, `strip_hex_prefix`, `ensure_hex_prefix`, `is_hex`, `hex_byte_length`.

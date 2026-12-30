@@ -186,6 +186,23 @@ func (c *Client) NetVersion() (string, error) {
 	return out, err
 }
 
+// ProtocolVersion returns the Ethereum protocol version (eth_protocolVersion).
+func (c *Client) ProtocolVersion() (string, error) {
+	var out string
+	err := c.call("eth_protocolVersion", nil, &out)
+	return out, err
+}
+
+// Accounts returns unlocked accounts advertised by the node (eth_accounts).
+func (c *Client) Accounts() ([]string, error) {
+	var out []string
+	err := c.call("eth_accounts", nil, &out)
+	if out == nil {
+		out = []string{}
+	}
+	return out, err
+}
+
 // Syncing returns the raw eth_syncing result. It is the boolean false when the
 // node is fully synced, otherwise a JSON object describing sync progress.
 func (c *Client) Syncing() (interface{}, error) {
@@ -259,6 +276,17 @@ func (c *Client) GetBlockTransactionCount(tag string) (uint64, error) {
 		return 0, err
 	}
 	return n.Uint64(), nil
+}
+
+// GetTransactionByBlockAndIndex returns a transaction by block tag and index
+// (eth_getTransactionByBlockNumberAndIndex). Empty tag defaults to "latest".
+func (c *Client) GetTransactionByBlockAndIndex(tag string, index uint64) (map[string]interface{}, error) {
+	if tag == "" {
+		tag = "latest"
+	}
+	var out map[string]interface{}
+	err := c.call("eth_getTransactionByBlockNumberAndIndex", []interface{}{tag, fmt.Sprintf("0x%x", index)}, &out)
+	return out, err
 }
 
 // GetTransactionByHash returns a transaction as a decoded JSON map, or nil if
@@ -367,6 +395,24 @@ func EnsureHexPrefix(s string) string {
 		return s
 	}
 	return "0x" + s
+}
+
+// HexByteLength returns the decoded byte length of an even-length hex string.
+func HexByteLength(s string) (int, error) {
+	body := trim0x(s)
+	if len(body)%2 != 0 {
+		return 0, fmt.Errorf("hex value must have even length")
+	}
+	for i := 0; i < len(body); i++ {
+		c := body[i]
+		if !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')) {
+			return 0, fmt.Errorf("invalid hex character")
+		}
+	}
+	if len(body) == 0 {
+		return 0, fmt.Errorf("empty hex value")
+	}
+	return len(body) / 2, nil
 }
 
 // IsAddress reports whether s is a 20-byte hex address, with or without a 0x prefix.

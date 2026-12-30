@@ -81,6 +81,28 @@ func TestBlockTransactionCountAndListening(t *testing.T) {
 	}
 }
 
+func TestProtocolVersionAndAccounts(t *testing.T) {
+	protoSrv := newStubServer(t, `"0x41"`)
+	defer protoSrv.Close()
+	version, err := NewClient(protoSrv.URL).ProtocolVersion()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if version != "0x41" {
+		t.Fatalf("want 0x41, got %s", version)
+	}
+
+	acctSrv := newStubServer(t, `["0xabc"]`)
+	defer acctSrv.Close()
+	accounts, err := NewClient(acctSrv.URL).Accounts()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(accounts) != 1 || accounts[0] != "0xabc" {
+		t.Fatalf("unexpected accounts %#v", accounts)
+	}
+}
+
 func TestHexPrefixHelpers(t *testing.T) {
 	if !HasHexPrefix("0xab") || HasHexPrefix("ab") {
 		t.Fatal("HasHexPrefix")
@@ -90,5 +112,9 @@ func TestHexPrefixHelpers(t *testing.T) {
 	}
 	if EnsureHexPrefix("ab") != "0xab" || EnsureHexPrefix("0xab") != "0xab" {
 		t.Fatal("EnsureHexPrefix")
+	}
+	n, err := HexByteLength("0xabcd")
+	if err != nil || n != 2 {
+		t.Fatalf("HexByteLength: %d %v", n, err)
 	}
 }

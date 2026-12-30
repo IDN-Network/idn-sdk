@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 import pytest  # noqa: E402
 
-from idn_sdk import IdnClient, IdnError, Wei, is_hex, strip_hex_prefix  # noqa: E402
+from idn_sdk import IdnClient, IdnError, Wei, hex_byte_length, is_hex, strip_hex_prefix  # noqa: E402
 from idn_sdk.client import WEI_PER_ETHER  # noqa: E402
 
 
@@ -76,6 +76,7 @@ def test_block_and_transaction_lookups():
     client = StubClient({
         "eth_getBlockByHash": {"hash": "0xabc"},
         "eth_getBlockTransactionCountByNumber": "0x3",
+        "eth_getTransactionByBlockNumberAndIndex": {"hash": "0xaaa"},
         "eth_getTransactionByHash": {"hash": "0xdef"},
         "eth_getStorageAt": "0x" + "00" * 31 + "2a",
         "net_listening": True,
@@ -85,6 +86,8 @@ def test_block_and_transaction_lookups():
     assert client.calls[-1] == ("eth_getBlockByHash", ["0xabc", True])
     assert client.get_block_transaction_count(16) == 3
     assert client.calls[-1] == ("eth_getBlockTransactionCountByNumber", ["0x10"])
+    assert client.get_transaction_by_block_and_index(16, 1)["hash"] == "0xaaa"
+    assert client.calls[-1] == ("eth_getTransactionByBlockNumberAndIndex", ["0x10", "0x1"])
     assert client.get_transaction_by_hash("0xdef")["hash"] == "0xdef"
     assert client.get_storage_at("0xabc", 1).endswith("2a")
     assert client.calls[-1] == ("eth_getStorageAt", ["0xabc", "0x1", "latest"])
@@ -92,8 +95,18 @@ def test_block_and_transaction_lookups():
     assert client.txpool_status()["pending"] == "0x1"
 
 
+def test_protocol_version_and_accounts():
+    client = StubClient({
+        "eth_protocolVersion": "0x41",
+        "eth_accounts": ["0xabc"],
+    })
+    assert client.protocol_version() == "0x41"
+    assert client.accounts() == ["0xabc"]
+
+
 def test_hex_helpers():
     assert strip_hex_prefix("0xabcd") == "abcd"
     assert is_hex("0xabcd")
     assert not is_hex("0xabc")
     assert not is_hex("0xzz")
+    assert hex_byte_length("0xabcd") == 2

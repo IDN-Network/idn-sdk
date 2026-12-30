@@ -59,4 +59,10 @@ func main() {
 	if count, err := client.GetBlockTransactionCount("latest"); err == nil {
 		fmt.Printf("  tx count       : %d\n", count)
 	}
+	if version, err := client.ProtocolVersion(); err == nil {
+		fmt.Printf("  protocol       : %s\n", version)
+	}
+	if accounts, err := client.Accounts(); err == nil {
+		fmt.Printf("  accounts       : %v\n", accounts)
+	}
 }

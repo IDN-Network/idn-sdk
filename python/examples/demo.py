@@ -42,6 +42,8 @@ def main() -> int:
         print(f"  listening      : {client.net_listening()}")
         print(f"  syncing        : {client.syncing()}")
         print(f"  tx count       : {client.get_block_transaction_count(height)}")
+        print(f"  protocol       : {client.protocol_version()}")
+        print(f"  accounts       : {client.accounts()}")
     except IdnError as exc:
         print(f"[!] Could not query the node: {exc}")
         print("    Start a local IDN/Besu node, or pass a reachable RPC URL.")

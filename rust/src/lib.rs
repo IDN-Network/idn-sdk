@@ -156,6 +156,30 @@ impl IdnClient {
             .ok_or_else(|| IdnError::Decode("expected string".into()))
     }
 
+    /// `eth_protocolVersion`: the Ethereum protocol version string.
+    pub fn protocol_version(&self) -> Result<String, IdnError> {
+        let raw = self.call("eth_protocolVersion", json!([]))?;
+        raw.as_str()
+            .map(str::to_string)
+            .ok_or_else(|| IdnError::Decode("expected string".into()))
+    }
+
+    /// `eth_accounts`: unlocked accounts advertised by the node.
+    pub fn accounts(&self) -> Result<Vec<String>, IdnError> {
+        let raw = self.call("eth_accounts", json!([]))?;
+        let Some(items) = raw.as_array() else {
+            return Err(IdnError::Decode("expected account array".into()));
+        };
+        items
+            .iter()
+            .map(|item| {
+                item.as_str()
+                    .map(str::to_string)
+                    .ok_or_else(|| IdnError::Decode("expected account string".into()))
+            })
+            .collect()
+    }
+
     /// `eth_syncing`: `false` when synced, otherwise a progress object.
     pub fn syncing(&self) -> Result<Value, IdnError> {
         self.call("eth_syncing", json!([]))
@@ -197,6 +221,18 @@ impl IdnClient {
     /// `eth_getBlockTransactionCountByNumber`: the transaction count of a block.
     pub fn get_block_transaction_count(&self, tag: &str) -> Result<u128, IdnError> {
         self.call_hex_u128("eth_getBlockTransactionCountByNumber", json!([tag]))
+    }
+
+    /// `eth_getTransactionByBlockNumberAndIndex`: a transaction, or `null`.
+    pub fn get_transaction_by_block_and_index(
+        &self,
+        tag: &str,
+        index: u64,
+    ) -> Result<Value, IdnError> {
+        self.call(
+            "eth_getTransactionByBlockNumberAndIndex",
+            json!([tag, format!("0x{index:x}")]),
+        )
     }
 
     /// `eth_getTransactionByHash`: a transaction as a raw JSON value, or `null`.
@@ -278,6 +314,15 @@ pub fn strip_hex_prefix(value: &str) -> &str {
         .unwrap_or(value)
 }
 
+/// Return the decoded byte length of an even-length hex string.
+pub fn hex_byte_length(value: &str) -> Result<usize, IdnError> {
+    let body = strip_hex_prefix(value);
+    if body.is_empty() || body.len() % 2 != 0 || !body.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return Err(IdnError::Decode("hex value must have even length".into()));
+    }
+    Ok(body.len() / 2)
+}
+
 /// Return true if `value` is a 20-byte hex address, with or without a `0x` prefix.
 pub fn is_address(value: &str) -> bool {
     let body = value
@@ -313,5 +358,11 @@ mod tests {
         assert!(has_hex_prefix("0xab"));
         assert!(!has_hex_prefix("ab"));
         assert_eq!(strip_hex_prefix("0Xab"), "ab");
+    }
+
+    #[test]
+    fn hex_length() {
+        assert_eq!(hex_byte_length("0xabcd").unwrap(), 2);
+        assert!(hex_byte_length("0xabc").is_err());
     }
 }

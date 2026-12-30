@@ -44,7 +44,8 @@ go test ./...
 `ClientVersion`, `ChainID`, `BlockNumber`, `GasPrice`, `MaxPriorityFeePerGas`,
 `FeeHistory`, `NetVersion`, `Syncing`, `GetLogs`, `GetBalance`,
 `GetTransactionCount`, `GetCode`, `GetStorageAt`, `GetBlockByNumber`,
-`GetBlockByHash`, `GetBlockTransactionCount`, `GetTransactionByHash`,
-`GetTransactionReceipt`, `EstimateGas`, `Call`, `SendRawTransaction`,
-`NetListening`, `TxPoolStatus`, plus the `WeiToEther`, `IsAddress`,
-`HasHexPrefix`, `StripHexPrefix` and `EnsureHexPrefix` helpers.
+`GetBlockByHash`, `GetBlockTransactionCount`, `GetTransactionByBlockAndIndex`,
+`GetTransactionByHash`, `GetTransactionReceipt`, `EstimateGas`, `Call`,
+`SendRawTransaction`, `NetListening`, `TxPoolStatus`, `ProtocolVersion`,
+`Accounts`, plus the `WeiToEther`, `IsAddress`, `HasHexPrefix`,
+`StripHexPrefix`, `EnsureHexPrefix` and `HexByteLength` helpers.
